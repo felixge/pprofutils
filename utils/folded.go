@@ -14,6 +14,9 @@ type Folded struct {
 	Output      io.Writer
 	Headers     bool
 	LineNumbers bool
+	// SampleIndex can be used to select value to be used for folded format when
+	// a profile has multiple sample types i.e. heap profile
+	SampleIndex string
 }
 
 func (f *Folded) Execute(ctx context.Context) error {
@@ -22,6 +25,7 @@ func (f *Folded) Execute(ctx context.Context) error {
 		p := legacy.Protobuf{
 			SampleTypes: f.Headers,
 			LineNumbers: f.LineNumbers,
+			SampleIndex: f.SampleIndex,
 		}
 		return p.Convert(prof, f.Output)
 	}

@@ -73,4 +73,68 @@ main.run.func1:62;main.threadKind.Run:96;main.goGo0:103;main.goHog:128;runtime.a
 `) + "\n"
 		is.Equal(out.String(), want)
 	})
+
+	t.Run("use sample index", func(t *testing.T) {
+		is := is.New(t)
+		data, err := ioutil.ReadFile(filepath.Join("test-fixtures", "pprof.caddy.gz"))
+		is.NoErr(err)
+
+		proto, err := profile.Parse(bytes.NewReader(data))
+		is.NoErr(err)
+
+		out := bytes.Buffer{}
+		is.NoErr(Protobuf{SampleIndex: "inuse_space"}.Convert(proto, &out))
+		want := strings.TrimSpace(`
+os/exec.(*Cmd).Start.func2;os/exec.(*Cmd).writerDescriptor.func1;io.Copy;io.copyBuffer;os.(*File).WriteTo;os.genericWriteTo 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/urfave/cli.init 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2/lexers.init.func1;github.com/alecthomas/chroma/v2.(*LexerRegistry).Register;strings.ToLower;strings.(*Builder).Grow;strings.(*Builder).grow 524296
+runtime.main;runtime.doInit;runtime.doInit1;golang.org/x/crypto/x509roots/fallback.init;golang.org/x/crypto/x509roots/fallback.mustParse;crypto/x509.ParseCertificate;crypto/x509.parseCertificate;encoding/asn1.ObjectIdentifier.String;strings.(*Builder).Grow;strings.(*Builder).grow 524304
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.(*Decoder).Decode;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal;encoding/xml.(*Decoder).unmarshalInterface;github.com/alecthomas/chroma/v2.(*Style).UnmarshalXML;encoding/xml.(*Decoder).Token 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.(*Decoder).Decode;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal;encoding/xml.(*Decoder).unmarshalInterface;github.com/alecthomas/chroma/v2.(*Style).UnmarshalXML;encoding/xml.(*Decoder).Token;encoding/xml.(*Decoder).rawToken 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.(*Decoder).Decode;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal;encoding/xml.(*Decoder).unmarshalInterface;github.com/alecthomas/chroma/v2.(*Style).UnmarshalXML;encoding/xml.(*Decoder).Token;encoding/xml.(*Decoder).rawToken 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2/lexers.init.func1;github.com/alecthomas/chroma/v2.MustNewXMLLexer;github.com/alecthomas/chroma/v2.NewXMLLexer;github.com/alecthomas/chroma/v2.fastUnmarshalConfig;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal 0
+runtime.main;runtime.doInit;runtime.doInit1;golang.org/x/crypto/x509roots/fallback.init;golang.org/x/crypto/x509roots/fallback.mustParse;crypto/x509.ParseCertificate;crypto/x509.parseCertificate 524344
+runtime.mcall;runtime.park_m;runtime.schedule;runtime.resetspinning;runtime.wakep;runtime.startm;runtime.newm;runtime.allocm 1575937
+runtime.main;runtime.doInit;runtime.doInit1;golang.org/x/sys/cpu.init.0;golang.org/x/sys/cpu.initOptions 524736
+runtime.mstart;runtime.mstart0;runtime.mstart1;runtime.schedule;runtime.resetspinning;runtime.wakep;runtime.startm;runtime.newm;runtime.allocm 1050625
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2.TypeRemappingLexer 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.(*Decoder).Decode;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal;encoding/xml.(*Decoder).unmarshalInterface;github.com/alecthomas/chroma/v2.(*Style).UnmarshalXML 525184
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2/lexers.init.func1;github.com/alecthomas/chroma/v2.MustNewXMLLexer;github.com/alecthomas/chroma/v2.NewXMLLexer;github.com/alecthomas/chroma/v2.fastUnmarshalConfig;encoding/xml.NewDecoder;encoding/xml.(*Decoder).switchToReader;bufio.NewReader;bufio.NewReaderSize 0
+runtime.morestack;runtime.newstack;runtime.gopreempt_m;runtime.goschedImpl;runtime.schedule;runtime.stoplockedm;runtime.handoffp;runtime.startm;runtime.newm;runtime.allocm 525312
+runtime.main;runtime.doInit;runtime.doInit1;github.com/slackhq/nebula/cert.init 525312
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.NewDecoder;encoding/xml.(*Decoder).switchToReader;bufio.NewReader;bufio.NewReaderSize 0
+runtime.main;runtime.doInit;runtime.doInit1;google.golang.org/protobuf/types/descriptorpb.init 530455
+runtime.main;runtime.doInit;runtime.doInit1;encoding/xml.init;encoding/xml.map.init.0 533557
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2/lexers.init.func1;github.com/alecthomas/chroma/v2.(*LexerRegistry).Register 545034
+`) + "\n"
+		is.Equal(out.String(), want)
+
+		out = bytes.Buffer{}
+		is.NoErr(Protobuf{SampleIndex: "inuse_objects"}.Convert(proto, &out))
+		print(out.String())
+		wantObjects := strings.TrimSpace(`
+os/exec.(*Cmd).Start.func2;os/exec.(*Cmd).writerDescriptor.func1;io.Copy;io.copyBuffer;os.(*File).WriteTo;os.genericWriteTo 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/urfave/cli.init 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2/lexers.init.func1;github.com/alecthomas/chroma/v2.(*LexerRegistry).Register;strings.ToLower;strings.(*Builder).Grow;strings.(*Builder).grow 32768
+runtime.main;runtime.doInit;runtime.doInit1;golang.org/x/crypto/x509roots/fallback.init;golang.org/x/crypto/x509roots/fallback.mustParse;crypto/x509.ParseCertificate;crypto/x509.parseCertificate;encoding/asn1.ObjectIdentifier.String;strings.(*Builder).Grow;strings.(*Builder).grow 16384
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.(*Decoder).Decode;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal;encoding/xml.(*Decoder).unmarshalInterface;github.com/alecthomas/chroma/v2.(*Style).UnmarshalXML;encoding/xml.(*Decoder).Token 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.(*Decoder).Decode;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal;encoding/xml.(*Decoder).unmarshalInterface;github.com/alecthomas/chroma/v2.(*Style).UnmarshalXML;encoding/xml.(*Decoder).Token;encoding/xml.(*Decoder).rawToken 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.(*Decoder).Decode;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal;encoding/xml.(*Decoder).unmarshalInterface;github.com/alecthomas/chroma/v2.(*Style).UnmarshalXML;encoding/xml.(*Decoder).Token;encoding/xml.(*Decoder).rawToken 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2/lexers.init.func1;github.com/alecthomas/chroma/v2.MustNewXMLLexer;github.com/alecthomas/chroma/v2.NewXMLLexer;github.com/alecthomas/chroma/v2.fastUnmarshalConfig;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal 0
+runtime.main;runtime.doInit;runtime.doInit1;golang.org/x/crypto/x509roots/fallback.init;golang.org/x/crypto/x509roots/fallback.mustParse;crypto/x509.ParseCertificate;crypto/x509.parseCertificate 4681
+runtime.mcall;runtime.park_m;runtime.schedule;runtime.resetspinning;runtime.wakep;runtime.startm;runtime.newm;runtime.allocm 769
+runtime.main;runtime.doInit;runtime.doInit1;golang.org/x/sys/cpu.init.0;golang.org/x/sys/cpu.initOptions 585
+runtime.mstart;runtime.mstart0;runtime.mstart1;runtime.schedule;runtime.resetspinning;runtime.wakep;runtime.startm;runtime.newm;runtime.allocm 513
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2.TypeRemappingLexer 0
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.(*Decoder).Decode;encoding/xml.(*Decoder).DecodeElement;encoding/xml.(*Decoder).unmarshal;encoding/xml.(*Decoder).unmarshalInterface;github.com/alecthomas/chroma/v2.(*Style).UnmarshalXML 293
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2/lexers.init.func1;github.com/alecthomas/chroma/v2.MustNewXMLLexer;github.com/alecthomas/chroma/v2.NewXMLLexer;github.com/alecthomas/chroma/v2.fastUnmarshalConfig;encoding/xml.NewDecoder;encoding/xml.(*Decoder).switchToReader;bufio.NewReader;bufio.NewReaderSize 0
+runtime.morestack;runtime.newstack;runtime.gopreempt_m;runtime.goschedImpl;runtime.schedule;runtime.stoplockedm;runtime.handoffp;runtime.startm;runtime.newm;runtime.allocm 256
+runtime.main;runtime.doInit;runtime.doInit1;github.com/slackhq/nebula/cert.init 256
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/styles.init;github.com/alecthomas/chroma/v2/styles.init.func1;github.com/alecthomas/chroma/v2.NewXMLStyle;encoding/xml.NewDecoder;encoding/xml.(*Decoder).switchToReader;bufio.NewReader;bufio.NewReaderSize 0
+runtime.main;runtime.doInit;runtime.doInit1;google.golang.org/protobuf/types/descriptorpb.init 43
+runtime.main;runtime.doInit;runtime.doInit1;encoding/xml.init;encoding/xml.map.init.0 28
+runtime.main;runtime.doInit;runtime.doInit1;github.com/alecthomas/chroma/v2/lexers.init;github.com/alecthomas/chroma/v2/lexers.init.func1;github.com/alecthomas/chroma/v2.(*LexerRegistry).Register 13
+`) + "\n"
+		is.Equal(out.String(), wantObjects)
+	})
 }
