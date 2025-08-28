@@ -98,6 +98,7 @@ TODO: Support memory profiles.
 		Flags: map[string]UtilFlag{
 			"headers":      {false, "Add header column for each sample type"},
 			"line_numbers": {false, "Add line numbers to the name of each frame"},
+			"sample_index": {"", "Use the sample index to extract value. Takes priority over headers option"},
 		},
 		ShortUsage: "[-headers] [-line_numbers] <input file> <output file>",
 		ShortHelp:  "Converts pprof to Brendan Gregg's folded text format and vice versa",
@@ -115,6 +116,7 @@ format is automatically detected and used to determine the output format.
 				Output:      a.Output,
 				Headers:     a.Flags["headers"].(bool),
 				LineNumbers: a.Flags["line_numbers"].(bool),
+				SampleIndex: a.Flags["sample_index"].(string),
 			}).Execute(ctx)
 		},
 	},

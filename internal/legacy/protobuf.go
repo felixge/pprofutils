@@ -19,16 +19,37 @@ type Protobuf struct {
 	SampleTypes bool
 	// LineNumbers causes the text output to include line numbers for each frame
 	LineNumbers bool
+	// SampleIndex select values matches the sample type for folded text.
+	// If specified, override SampleTypes
+	SampleIndex string
+}
+
+type sampleValueFunc func([]int64) int64
+
+func valueExtractor(ix int) sampleValueFunc {
+	return func(v []int64) int64 {
+		return v[ix]
+	}
 }
 
 // Convert marshals the given protobuf profile into folded text format.
 func (p Protobuf) Convert(protobuf *profile.Profile, text io.Writer) error {
+	var valueFn sampleValueFunc
 	w := bufio.NewWriter(text)
-	if p.SampleTypes {
-		var sampleTypes []string
-		for _, sampleType := range protobuf.SampleType {
+
+	var sampleTypes []string
+	for idx, sampleType := range protobuf.SampleType {
+		if p.SampleTypes {
 			sampleTypes = append(sampleTypes, sampleType.Type+"/"+sampleType.Unit)
 		}
+		if p.SampleIndex == sampleType.Type {
+			valueFn = valueExtractor(idx)
+		}
+	}
+	if p.SampleIndex != "" && valueFn == nil {
+		return fmt.Errorf("unknown sample index: %s", p.SampleIndex)
+	}
+	if p.SampleTypes && valueFn == nil {
 		w.WriteString(strings.Join(sampleTypes, " ") + "\n")
 	}
 	if err := protobuf.Aggregate(true, true, false, p.LineNumbers, false, false); err != nil {
@@ -52,12 +73,18 @@ func (p Protobuf) Convert(protobuf *profile.Profile, text io.Writer) error {
 			}
 		}
 		var values []string
-		for _, val := range sample.Value {
-			values = append(values, fmt.Sprintf("%d", val))
-			if !p.SampleTypes {
-				break
+		if valueFn != nil {
+			value := valueFn(sample.Value)
+			values = append(values, fmt.Sprintf("%d", value))
+		} else {
+			for _, val := range sample.Value {
+				values = append(values, fmt.Sprintf("%d", val))
+				if !p.SampleTypes {
+					break
+				}
 			}
 		}
+
 		fmt.Fprintf(
 			w,
 			"%s %s\n",
